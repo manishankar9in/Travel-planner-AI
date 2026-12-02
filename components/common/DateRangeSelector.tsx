@@ -33,7 +33,7 @@ const DateRangeSelector = ({
   };
 
   return (
-    <Popover open={dateRangePopoverOpen} onOpenChange={setDateRangePopoverOpen}>
+    <Popover open={dateRangePopoverOpen} onOpenChange={setDateRangePopoverOpen} modal={false}>
       <PopoverTrigger asChild>
         <Button
           size={forGeneratePlan ? "default" : "sm"}
@@ -58,7 +58,7 @@ const DateRangeSelector = ({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-auto p-0 touch-pan-y"
+        className="w-auto p-0 touch-pan-y pointer-events-auto z-[60]"
         align={isMobile ? "center" : "start"}
         side={isMobile ? "bottom" : undefined}
         collisionPadding={16}

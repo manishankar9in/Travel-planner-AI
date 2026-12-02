@@ -28,7 +28,7 @@ export function UserButton({ afterSignOutUrl = "/" }: UserButtonProps) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="w-8 h-8 rounded-full bg-forest hover:bg-forest-hover text-ivory font-bold flex items-center justify-center text-xs shadow-sm transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2"
+          className="w-8 h-8 rounded-full bg-forest hover:bg-forest-hover text-ivory font-bold flex items-center justify-center text-xs shadow-sm transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2 shrink-0"
           title={email}
           aria-label="User profile menu"
         >

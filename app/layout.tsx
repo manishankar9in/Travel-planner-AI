@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { DM_Serif_Display, Inter } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider } from "@/contexts/ThemeProvider";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { GoogleMapsProvider } from "@/contexts/GoogleMapsProvider";
@@ -72,7 +71,6 @@ export default function RootLayout({
               {children}
             </GoogleMapsProvider>
             <Progress />
-            <Analytics />
             <Toaster />
           </AuthProvider>
         </ThemeProvider>

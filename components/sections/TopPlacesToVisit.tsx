@@ -63,9 +63,9 @@ const TopPlacesToVisit = ({
       return;
     }
     setSelectedPlace(topPlacesToVisit[0].coordinates);
-    const mapped = topPlacesToVisit.map((place) => ({
+    const mapped = topPlacesToVisit.map((place, index) => ({
       ...place,
-      id: uuidv4(),
+      id: `${place.name}-${place.coordinates?.lat ?? 0}-${place.coordinates?.lng ?? 0}-${index}`,
     }));
     setTopPlaces(mapped);
   }, [doesTopPlacesToVisitExist, topPlacesToVisit]);
@@ -132,8 +132,8 @@ const TopPlacesToVisit = ({
         <MapPin className="mr-2" /> Top places to visit
       </h2>
 
-      <div className="flex flex-col bg-blue-50 dark:bg-background rounded-md lg:flex-row">
-        <div className="w-full h-[30rem]">
+      <div className="flex flex-col lg:flex-row bg-ivory/60 dark:bg-background rounded-lg border border-sand/60 dark:border-border/60 overflow-hidden">
+        <div className="w-full lg:w-1/2 h-[30rem]">
           {isLoading ? (
             <SkeletonForTopPlacesToVisit />
           ) : (
@@ -241,7 +241,7 @@ const TopPlacesToVisit = ({
             </div>
           )}
         </div>
-        <div className="w-full p-2 h-[30rem]">
+        <div className="w-full lg:w-1/2 p-2 h-[30rem]">
           <MapProvider isLoading={isLoading}>
             <TravelMap
               topPlacesToVisit={topPlaces}

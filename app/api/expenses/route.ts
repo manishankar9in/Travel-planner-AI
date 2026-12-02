@@ -22,11 +22,17 @@ export async function GET(req: NextRequest) {
     if (!hasAccess) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const expenses = await Expense.find({ planId }).sort({ date: -1 }).lean();
+    const accessMap = new Map<string, string>();
+    for (const entry of plan.sharedAccess ?? []) {
+      accessMap.set(entry.userId, entry.name || entry.email || entry.userId);
+    }
+    accessMap.set(user.id, user.user_metadata?.full_name || user.email || "You");
+
     return NextResponse.json(
       expenses.map((e) => ({
         ...e,
         _id: e._id.toString(),
-        whoSpent: user.user_metadata?.full_name || user.email || "You",
+        whoSpent: accessMap.get(e.userId) || "Collaborator",
       }))
     );
   } catch (error) {
@@ -43,7 +49,7 @@ export async function POST(req: NextRequest) {
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
-    const { planId, category, amount, currency, description, purpose, date } = body;
+    const { planId, category, amount, currency, description, purpose, date, userId: spentByUserId } = body;
 
     await connectDB();
 
@@ -52,9 +58,15 @@ export async function POST(req: NextRequest) {
     const hasAccess = plan.userId === user.id || plan.sharedWith?.includes(user.id);
     if (!hasAccess) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
+    const validSpenderId =
+      spentByUserId &&
+      (spentByUserId === plan.userId || plan.sharedWith?.includes(spentByUserId))
+        ? spentByUserId
+        : user.id;
+
     const expense = await Expense.create({
       planId,
-      userId: user.id,
+      userId: validSpenderId,
       category,
       amount,
       currency: currency ?? "USD",
@@ -65,6 +77,55 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ...expense.toObject(), _id: expense._id.toString() }, { status: 201 });
   } catch (error) {
     console.error("[POST /api/expenses]", error);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
+
+// PATCH /api/expenses — update an existing expense
+export async function PATCH(req: NextRequest) {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    const body = await req.json();
+    const { id, planId, category, amount, currency, description, purpose, date, userId: spentByUserId } = body;
+    if (!id || !planId) {
+      return NextResponse.json({ error: "id and planId required" }, { status: 400 });
+    }
+
+    await connectDB();
+
+    const plan = await Plan.findById(planId).lean();
+    if (!plan) return NextResponse.json({ error: "Plan not found" }, { status: 404 });
+    const hasAccess = plan.userId === user.id || plan.sharedWith?.includes(user.id);
+    if (!hasAccess) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+    const validSpenderId =
+      spentByUserId &&
+      (spentByUserId === plan.userId || plan.sharedWith?.includes(spentByUserId))
+        ? spentByUserId
+        : user.id;
+
+    const updated = await Expense.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          userId: validSpenderId,
+          category,
+          amount,
+          currency: currency ?? "USD",
+          description: description || purpose || "",
+          date: date ?? Date.now(),
+        },
+      },
+      { returnDocument: "after" }
+    ).lean();
+
+    if (!updated) return NextResponse.json({ error: "Expense not found" }, { status: 404 });
+    return NextResponse.json({ ...updated, _id: updated._id.toString() });
+  } catch (error) {
+    console.error("[PATCH /api/expenses]", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

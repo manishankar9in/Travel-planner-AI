@@ -17,17 +17,19 @@ const Header = () => {
   return (
     <header
       className={cn(
-        "w-full border-b bottom-2 border-border/40 z-50 sticky top-0",
-        "bg-background backdrop-blur supports-[backdrop-filter]:bg-background/60"
+        "w-full border-b border-sand dark:border-border/60 z-50 sticky top-0",
+        "bg-background/95 backdrop-blur-sm supports-[backdrop-filter]:bg-background/85"
       )}
     >
-      <nav className="lg:px-20 px-5 py-3 mx-auto">
-        <div className="flex justify-evenly w-full">
-          <Logo />
-          <div className="md:hidden flex gap-6 flex-1">
-            <MobileMenu />
+      <nav className="max-w-7xl px-5 sm:px-8 py-3.5 mx-auto">
+        <div className="flex justify-between items-center gap-4 w-full">
+          <div className="flex items-center gap-4">
+            <div className="md:hidden flex items-center">
+              <MobileMenu />
+            </div>
+            <Logo />
           </div>
-          <div className="flex gap-4 justify-end items-center flex-1">
+          <div className="flex gap-3 justify-end items-center">
             {isLoading ? (
               <Loading />
             ) : !isAuthenticated ? (

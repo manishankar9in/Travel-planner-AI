@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth, AuthTabType } from "@/contexts/AuthContext";
-import { ArrowLeft, KeyRound, Loader2, Mail } from "lucide-react";
+import { ArrowLeft, KeyRound, Loader2, Mail, MailCheck, Send } from "lucide-react";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -24,16 +24,32 @@ interface AuthModalProps {
 
 export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalProps) {
   const router = useRouter();
-  const { signInWithEmail, signUpWithEmail, signInWithGoogle, resetPasswordForEmail } = useAuth();
+  const {
+    signInWithEmail,
+    signUpWithEmail,
+    signInWithGoogle,
+    resetPasswordForEmail,
+    resendVerificationEmail,
+    nextPath,
+  } = useAuth();
 
   const [activeTab, setActiveTab] = useState<AuthTabType>(defaultTab);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [googleLoading, setGoogleLoading] = useState(false);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendCooldown]);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [showResendOnSignIn, setShowResendOnSignIn] = useState(false);
 
   useEffect(() => {
     setActiveTab(defaultTab);
@@ -45,6 +61,7 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
     setConfirmPassword("");
     setError(null);
     setSuccessMessage(null);
+    setShowResendOnSignIn(false);
   };
 
   const handleOpenChange = (open: boolean) => {
@@ -58,6 +75,7 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
     e.preventDefault();
     setError(null);
     setSuccessMessage(null);
+    setShowResendOnSignIn(false);
 
     if (!email || !password) {
       setError("Please fill in all fields");
@@ -70,10 +88,14 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
 
     if (signInError) {
       setError(signInError);
+      if (signInError.toLowerCase().includes("confirm")) {
+        setShowResendOnSignIn(true);
+      }
     } else {
+      const target = nextPath || "/dashboard";
       onClose();
       resetForm();
-      router.push("/dashboard");
+      router.push(target);
     }
   };
 
@@ -98,16 +120,46 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
     }
 
     setLoading(true);
-    const { error: signUpError } = await signUpWithEmail(email, password);
+    const { error: signUpError, needsVerification } = await signUpWithEmail(
+      email,
+      password
+    );
     setLoading(false);
 
     if (signUpError) {
       setError(signUpError);
+    } else if (needsVerification) {
+      setSuccessMessage(
+        `We sent a verification link to ${email}. Please open your inbox and verify your account before signing in.`
+      );
+      setActiveTab("verify");
+    } else {
+      const target = nextPath || "/dashboard";
+      onClose();
+      resetForm();
+      router.push(target);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!email) {
+      setError("Please enter your email address first.");
+      return;
+    }
+    if (resendCooldown > 0) return;
+    setResending(true);
+    setError(null);
+    const { error: resendErr } = await resendVerificationEmail(email);
+    setResending(false);
+
+    if (resendErr) {
+      setError(resendErr);
     } else {
       setSuccessMessage(
-        "Account created! Please check your email to confirm your account, or sign in now."
+        `A fresh verification email has been sent to ${email}. Please check your inbox and spam folder.`
       );
-      setActiveTab("signin");
+      setShowResendOnSignIn(false);
+      setResendCooldown(60);
     }
   };
 
@@ -147,21 +199,38 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[440px] p-6 rounded-lg bg-background border border-sand dark:border-border shadow-2xl">
+      <DialogContent className="sm:max-w-[440px] p-6 rounded-xl bg-background border border-sand dark:border-border shadow-2xl">
         <DialogHeader className="text-center sm:text-center pb-2">
           <DialogTitle className="font-serif text-2xl md:text-3xl font-normal text-forest dark:text-ivory tracking-tight">
-            {activeTab === "forgot" ? "Reset Password" : "Roam Boutique"}
+            {activeTab === "forgot"
+              ? "Reset Password"
+              : activeTab === "verify"
+              ? "Verify Your Email"
+              : "Travel Planner AI"}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground font-sans mt-1">
             {activeTab === "forgot"
               ? "Enter your email address and we will send you a link to reset your password."
-              : "Sign in to plan, customize, and save your curated travel itineraries."}
+              : activeTab === "verify"
+              ? "Confirm your email address to activate your travel account."
+              : "Sign in to plan, customize, collaborate, and save your itineraries."}
           </DialogDescription>
         </DialogHeader>
 
         {error && (
-          <div className="p-3 text-xs font-medium text-red-600 bg-red-50 dark:bg-red-950/40 dark:text-red-400 rounded-md border border-red-200 dark:border-red-900/50">
-            {error}
+          <div className="p-3 text-xs font-medium text-red-600 bg-red-50 dark:bg-red-950/40 dark:text-red-400 rounded-md border border-red-200 dark:border-red-900/50 space-y-2">
+            <p>{error}</p>
+            {showResendOnSignIn && (
+              <button
+                type="button"
+                disabled={resending}
+                onClick={handleResendVerification}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold underline text-forest dark:text-terracotta cursor-pointer"
+              >
+                {resending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Resend Verification Email
+              </button>
+            )}
           </div>
         )}
 
@@ -171,11 +240,50 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
           </div>
         )}
 
-        {activeTab === "forgot" ? (
-          /* Forgot Password View */
+        {activeTab === "verify" ? (
+          <div className="space-y-4 pt-2 text-center">
+            <div className="w-14 h-14 rounded-full bg-terracotta/15 text-terracotta flex items-center justify-center mx-auto">
+              <MailCheck className="w-7 h-7" />
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Click the verification link sent to{" "}
+              <strong className="text-foreground">{email || "your inbox"}</strong>. Once
+              verified, you can sign in immediately.
+            </p>
+            <Button
+              type="button"
+              disabled={resending || resendCooldown > 0}
+              onClick={handleResendVerification}
+              className="w-full bg-forest hover:bg-forest-hover text-ivory text-xs uppercase tracking-wider font-semibold py-2.5 rounded-md shadow-sm flex items-center justify-center gap-2"
+            >
+              {resending ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4 text-terracotta" />
+              )}
+              {resendCooldown > 0
+                ? `Resend available in ${resendCooldown}s`
+                : "Resend Verification Email"}
+            </Button>
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setActiveTab("signin");
+              }}
+              className="inline-flex items-center gap-1.5 text-xs text-forest dark:text-ivory hover:underline font-medium uppercase tracking-wider"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-terracotta" />
+              Back to Sign In
+            </button>
+          </div>
+        ) : activeTab === "forgot" ? (
           <form onSubmit={handleForgotPassword} className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <Label htmlFor="forgot-email" className="text-xs uppercase tracking-wider font-semibold">
+              <Label
+                htmlFor="forgot-email"
+                className="text-xs uppercase tracking-wider font-semibold"
+              >
                 Account Email
               </Label>
               <div className="relative">
@@ -227,9 +335,7 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
             </div>
           </form>
         ) : (
-          /* Sign In & Sign Up Views */
           <>
-            {/* Google OAuth Button */}
             <Button
               type="button"
               variant="outline"
@@ -275,7 +381,8 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
               onValueChange={(val) => {
                 setError(null);
                 setSuccessMessage(null);
-                setActiveTab(val as any);
+                setShowResendOnSignIn(false);
+                setActiveTab(val as AuthTabType);
               }}
               className="w-full"
             >
@@ -297,7 +404,10 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
               <TabsContent value="signin">
                 <form onSubmit={handleSignIn} className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="signin-email" className="text-xs uppercase tracking-wider font-semibold">
+                    <Label
+                      htmlFor="signin-email"
+                      className="text-xs uppercase tracking-wider font-semibold"
+                    >
                       Email
                     </Label>
                     <Input
@@ -314,7 +424,10 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <Label htmlFor="signin-password" className="text-xs uppercase tracking-wider font-semibold">
+                      <Label
+                        htmlFor="signin-password"
+                        className="text-xs uppercase tracking-wider font-semibold"
+                      >
                         Password
                       </Label>
                       <button
@@ -355,7 +468,10 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
               <TabsContent value="signup">
                 <form onSubmit={handleSignUp} className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="signup-email" className="text-xs uppercase tracking-wider font-semibold">
+                    <Label
+                      htmlFor="signup-email"
+                      className="text-xs uppercase tracking-wider font-semibold"
+                    >
                       Email
                     </Label>
                     <Input
@@ -371,7 +487,10 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="signup-password" className="text-xs uppercase tracking-wider font-semibold">
+                    <Label
+                      htmlFor="signup-password"
+                      className="text-xs uppercase tracking-wider font-semibold"
+                    >
                       Password
                     </Label>
                     <Input
@@ -387,7 +506,10 @@ export function AuthModal({ isOpen, onClose, defaultTab = "signin" }: AuthModalP
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="signup-confirm-password" className="text-xs uppercase tracking-wider font-semibold">
+                    <Label
+                      htmlFor="signup-confirm-password"
+                      className="text-xs uppercase tracking-wider font-semibold"
+                    >
                       Confirm Password
                     </Label>
                     <Input

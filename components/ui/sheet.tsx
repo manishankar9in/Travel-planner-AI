@@ -61,6 +61,12 @@ const SheetContent = React.forwardRef<
     <SheetOverlay />
     <SheetPrimitive.Content
       ref={ref}
+      onInteractOutside={(e) => {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest("[data-radix-popper-content-wrapper]")) {
+          e.preventDefault();
+        }
+      }}
       className={cn(sheetVariants({ side }), className)}
       {...props}
     >

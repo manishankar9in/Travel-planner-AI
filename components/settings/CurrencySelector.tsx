@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { z } from "zod";
-
 import {
   Select,
   SelectContent,
@@ -12,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
 import { Loading } from "@/components/shared/Loading";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +25,7 @@ import currencies from "@/lib/currencies.json";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { updatePartOfPlan } from "@/lib/planClient";
+import { Coins } from "lucide-react";
 
 const formSchema = z.object({
   currency: z
@@ -58,9 +57,8 @@ const CurrencySelector = ({ planId }: { planId: string }) => {
   }, [planId, form]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    setIsSending(true);
-
     if (!planId) return;
+    setIsSending(true);
     try {
       await updatePartOfPlan(planId, "preferredCurrency", values.currency);
       toast({
@@ -78,25 +76,28 @@ const CurrencySelector = ({ planId }: { planId: string }) => {
   };
 
   return (
-    <article className="bg-background shadow-sm rounded-lg p-4 border-2 border-border">
-      <h2 className="border-b-2 border-b-border pb-2 mb-2 font-bold font-md">
-        Preferred Currency
-      </h2>
+    <article className="bg-card shadow-sm rounded-xl p-6 border border-sand dark:border-border">
+      <div className="flex items-center gap-2 border-b border-sand dark:border-border pb-3 mb-3">
+        <Coins className="w-4 h-4 text-terracotta shrink-0" />
+        <h2 className="font-serif text-xl text-forest dark:text-ivory font-normal">
+          Preferred Currency
+        </h2>
+      </div>
 
-      <h3 className="text-neutral-500 dark:text-neutral-400 mb-4 flex text-sm sm:text-base">
-        Select your preferred currency for this plan which can be used in
-        expenses section.
-      </h3>
+      <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
+        Select the default currency used across your expense tracker for this trip.
+      </p>
+
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="w-full flex gap-3 justify-start items-center"
+          className="w-full flex flex-col sm:flex-row gap-3 sm:items-center"
         >
           <FormField
             control={form.control}
             name="currency"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="w-full sm:w-64">
                 <FormControl>
                   <Select
                     disabled={isSending}
@@ -104,17 +105,14 @@ const CurrencySelector = ({ planId }: { planId: string }) => {
                     defaultValue={field.value}
                     value={field.value}
                   >
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-full h-10 border-sand dark:border-border">
                       <SelectValue placeholder="Select a currency" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
                         <SelectLabel>Currencies</SelectLabel>
                         {currencies.map((currency) => (
-                          <SelectItem
-                            key={currency.cc}
-                            value={currency.cc}
-                          >
+                          <SelectItem key={currency.cc} value={currency.cc}>
                             {currency.cc} - {currency.name}
                           </SelectItem>
                         ))}
@@ -129,9 +127,9 @@ const CurrencySelector = ({ planId }: { planId: string }) => {
           <Button
             type="submit"
             disabled={isSending}
-            className="bg-blue-600 hover:bg-blue-700 text-white"
+            className="h-10 px-6 bg-forest hover:bg-forest-hover text-ivory text-xs uppercase tracking-wider font-semibold"
           >
-            {isSending && <Loading className="h-4 w-4 mr-2 text-white" />}
+            {isSending && <Loading className="h-4 w-4 mr-2 text-ivory" />}
             Save
           </Button>
         </form>

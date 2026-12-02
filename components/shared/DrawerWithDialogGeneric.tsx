@@ -80,7 +80,7 @@ const DrawerWithDialog = ({
   }
 
   return (
-    <Drawer open={open} onOpenChange={setOpen}>
+    <Drawer open={open} onOpenChange={setOpen} shouldScaleBackground={false}>
       <DrawerTrigger asChild>{dialogTriggerBtn}</DrawerTrigger>
       <DrawerContent className="flex flex-col gap-10 p-5">
         {renderContent()}

@@ -141,7 +141,7 @@ export async function POST(req: NextRequest) {
     const updatedPlan = await Plan.findByIdAndUpdate(
       planId,
       { $set: updates },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
 
     return NextResponse.json({ ...updatedPlan, _id: updatedPlan!._id.toString() });

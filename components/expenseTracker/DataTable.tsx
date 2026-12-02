@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
 import {
   ColumnFiltersState,
@@ -37,16 +37,21 @@ import { Trash2Icon } from "lucide-react";
 export default function DataTable({
   data,
   preferredCurrency,
+  onRefresh,
 }: {
   preferredCurrency: string;
   data: ExpenseItem[];
+  onRefresh?: () => void;
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = useState({});
 
-  const columns = getColumns(preferredCurrency);
+  const columns = useMemo(
+    () => getColumns(preferredCurrency, onRefresh),
+    [preferredCurrency, onRefresh]
+  );
 
   const table = useReactTable({
     data,
@@ -79,7 +84,11 @@ export default function DataTable({
         )
       );
       table.resetRowSelection();
-      window.location.reload();
+      if (onRefresh) {
+        onRefresh();
+      } else {
+        window.location.reload();
+      }
     } catch (e) {
       console.error(e);
     }
@@ -87,14 +96,14 @@ export default function DataTable({
 
   return (
     <>
-      <div className="flex items-center justify-between py-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2">
         <Input
           placeholder="Filter Expenses..."
           value={(table.getColumn("purpose")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
             table.getColumn("purpose")?.setFilterValue(event.target.value)
           }
-          className="max-w-sm"
+          className="sm:max-w-sm"
         />
         <div className="flex gap-2">
           {selectedRows.length > 0 && (
@@ -109,7 +118,7 @@ export default function DataTable({
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="ml-auto">
+              <Button variant="outline" className="ml-auto cursor-pointer">
                 Columns <ChevronDownIcon className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -121,7 +130,7 @@ export default function DataTable({
                   return (
                     <DropdownMenuCheckboxItem
                       key={column.id}
-                      className="capitalize"
+                      className="capitalize cursor-pointer"
                       checked={column.getIsVisible()}
                       onCheckedChange={(value) =>
                         column.toggleVisibility(!!value)
@@ -135,7 +144,7 @@ export default function DataTable({
           </DropdownMenu>
         </div>
       </div>
-      <div className="rounded-md border">
+      <div className="rounded-xl border border-sand dark:border-border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -185,7 +194,7 @@ export default function DataTable({
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-end space-x-2 py-4">
+      <div className="flex items-center justify-end space-x-2 py-2">
         <div className="flex-1 text-sm text-muted-foreground">
           {table.getFilteredSelectedRowModel().rows.length} of{" "}
           {table.getFilteredRowModel().rows.length} row(s) selected.

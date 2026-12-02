@@ -10,13 +10,25 @@ import { DotsHorizontalIcon } from "@radix-ui/react-icons";
 import { Row } from "@tanstack/react-table";
 import { Trash2Icon } from "lucide-react";
 
-const DropDownActions = ({ row }: { row: Row<any> }) => {
+const DropDownActions = ({
+  row,
+  onDeleted,
+}: {
+  row: Row<any>;
+  onDeleted?: () => void;
+}) => {
   const handleDelete = async () => {
     try {
-      await fetch(`/api/expenses?id=${row.original._id}`, {
+      const res = await fetch(`/api/expenses?id=${row.original._id}`, {
         method: "DELETE",
       });
-      window.location.reload();
+      if (res.ok) {
+        if (onDeleted) {
+          onDeleted();
+        } else {
+          window.location.reload();
+        }
+      }
     } catch (e) {
       console.error(e);
     }
@@ -25,7 +37,7 @@ const DropDownActions = ({ row }: { row: Row<any> }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0">
+        <Button variant="ghost" className="h-8 w-8 p-0 cursor-pointer">
           <span className="sr-only">Open menu</span>
           <DotsHorizontalIcon className="h-4 w-4" />
         </Button>

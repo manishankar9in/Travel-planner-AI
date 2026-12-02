@@ -89,7 +89,7 @@ export async function GET(
       healUpdates["contentGenerationState.topplacestovisit"] = true;
       healUpdates["contentGenerationState.imagination"] = true;
 
-      const healed = await Plan.findByIdAndUpdate(params.id, { $set: healUpdates }, { new: true }).lean();
+      const healed = await Plan.findByIdAndUpdate(params.id, { $set: healUpdates }, { returnDocument: "after" }).lean();
       if (healed) plan = healed;
     }
 
@@ -162,7 +162,7 @@ export async function PATCH(
       updateQuery = { $set: { [body.key]: body.data } };
     }
 
-    const updated = await Plan.findByIdAndUpdate(params.id, updateQuery, { new: true }).lean();
+    const updated = await Plan.findByIdAndUpdate(params.id, updateQuery, { returnDocument: "after" }).lean();
 
     return NextResponse.json({ ...updated, _id: updated!._id.toString() });
   } catch (error) {

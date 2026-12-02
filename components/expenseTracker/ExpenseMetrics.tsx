@@ -2,9 +2,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DollarSignIcon } from "lucide-react";
-import { ReactNode, useMemo } from "react";
+import { useMemo } from "react";
 import { expenseCategories } from "@/lib/constants";
-import { cn } from "@/lib/utils";
 
 const ExpenseMetrics = ({
   expenses,
@@ -13,17 +12,27 @@ const ExpenseMetrics = ({
   preferredCurrency: string;
   expenses: any[];
 }) => {
-  if (!expenses || expenses.length === 0) return null;
-
   const totalExpenses = useMemo(
-    () => expenses.reduce((total, expense) => total + (expense.amount || 0), 0),
+    () => (expenses || []).reduce((total, expense) => total + (expense.amount || 0), 0),
     [expenses]
   );
 
-  const highestExpense = expenses.reduce((prev, curr) => {
-    if ((prev.amount || 0) > (curr.amount || 0)) return prev;
-    else return curr;
-  }, expenses[0]);
+  const formatter = useMemo(
+    () =>
+      new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: preferredCurrency || "USD",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }),
+    [preferredCurrency]
+  );
+
+  if (!expenses || expenses.length === 0) return null;
+
+  const highestExpense = expenses.reduce((prev, curr) =>
+    (prev.amount || 0) > (curr.amount || 0) ? prev : curr
+  , expenses[0]);
 
   const categoryCounts: { [key: string]: number } = {
     food: 0,
@@ -46,19 +55,8 @@ const ExpenseMetrics = ({
     mostCommonCategory[a] > mostCommonCategory[b] ? a : b
   );
 
-  const formatter = useMemo(
-    () =>
-      new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: preferredCurrency || "USD",
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }),
-    [preferredCurrency]
-  );
-
   return (
-    <div className="grid gap-4 md:grid-cols-3 my-4">
+    <div className="grid gap-4 md:grid-cols-3">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Total Spent</CardTitle>

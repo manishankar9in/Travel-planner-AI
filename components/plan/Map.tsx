@@ -1,8 +1,8 @@
 "use client";
 
 // CF5: React MUST use @vis.gl/react-google-maps, NOT @react-google-maps/api
-import { Map, AdvancedMarker, useMap } from "@vis.gl/react-google-maps";
-import { colors, MAPS_DARK_MODE_STYLES } from "@/lib/constants";
+import { Map, AdvancedMarker, useMap, ColorScheme } from "@vis.gl/react-google-maps";
+import { colors } from "@/lib/constants";
 import { MapPin } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect } from "react";
@@ -57,7 +57,8 @@ export default function TravelMap({ topPlacesToVisit, selectedPlace }: MapProps)
       defaultCenter={defaultCenter}
       defaultZoom={13}
       mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID ?? "DEMO_MAP_ID"}
-      styles={resolvedTheme === "dark" ? MAPS_DARK_MODE_STYLES : []}
+      colorScheme={resolvedTheme === "dark" ? ColorScheme.DARK : ColorScheme.LIGHT}
+      gestureHandling="greedy"
       disableDefaultUI={false}
       clickableIcons
       scrollwheel
@@ -83,24 +84,17 @@ export default function TravelMap({ topPlacesToVisit, selectedPlace }: MapProps)
 const MapPinMarker = ({ index }: { index: number }) => {
   return (
     <div
-      aria-label="Map marker"
-      className="mapboxgl-marker"
+      aria-label={`Map marker ${index + 1}`}
       role="button"
-      aria-expanded="false"
-      style={{
-        opacity: 1,
-        pointerEvents: "auto",
-      }}
+      className="cursor-pointer select-none -translate-y-4"
     >
-      <div style={{ transform: "none" }}>
-        <div
-          className="absolute flex h-[32px] w-[32px] rotate-[-45deg] items-center justify-center rounded-full !rounded-bl-none border-4 border-solid border-white p-1 shadow-[2px_2px_2px_-1px_rgba(0,0,0,0.43)]"
-          style={{ backgroundColor: colors[index % 6] }}
-        >
-          <p className="w-[10px] rotate-[45deg] text-base font-bold text-white">
-            {index + 1}
-          </p>
-        </div>
+      <div
+        className="flex h-[32px] w-[32px] rotate-[-45deg] items-center justify-center rounded-full !rounded-bl-none border-4 border-solid border-white p-1 shadow-[2px_2px_4px_rgba(0,0,0,0.35)]"
+        style={{ backgroundColor: colors[index % 6] }}
+      >
+        <p className="w-[10px] rotate-[45deg] text-center text-sm font-bold text-white leading-none">
+          {index + 1}
+        </p>
       </div>
     </div>
   );

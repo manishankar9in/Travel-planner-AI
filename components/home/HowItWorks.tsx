@@ -1,42 +1,75 @@
-import { Lightbulb, LogIn, PlaneTakeoff } from "lucide-react";
+import {
+  MapPin,
+  Sparkles,
+  Users,
+  Map,
+  CloudSun,
+  Wallet,
+  Backpack,
+} from "lucide-react";
 import { ReactNode } from "react";
 
 const HowItWorks = () => {
   return (
     <section
       id="how-it-works"
-      className="py-16 md:py-24 bg-ivory dark:bg-background w-full flex justify-center items-center px-5 md:px-8 border-y border-sand dark:border-border/60"
+      className="py-16 md:py-24 bg-ivory dark:bg-background w-full flex justify-center items-center px-5 sm:px-8 lg:px-12 border-b border-sand dark:border-border/60"
     >
-      <div className="flex flex-col gap-12 max-w-6xl mx-auto w-full">
+      <div className="flex flex-col gap-14 max-w-7xl mx-auto w-full">
         <div className="flex flex-col gap-2 text-center">
           <span className="text-terracotta text-xs font-semibold uppercase tracking-widest">
-            Simple 3-Step Process
+            Simple 3-Step Workflow
           </span>
-          <h2 className="font-serif text-foreground md:text-4xl text-2xl font-normal tracking-tight">
-            Craft Your Ideal Journey
+          <h2 className="font-serif text-foreground md:text-4xl text-3xl font-normal tracking-tight">
+            From Dream to Departure in Minutes
           </h2>
           <p className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto font-sans">
-            From your travel dream to a personalised, day-by-day itinerary in seconds.
+            Everything you need to plan, organize, budget, and share a memorable trip.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 w-full items-start justify-center">
-          <Item
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full items-stretch">
+          <StepCard
             stepNumber="01"
-            text="Choose Destination & Dates"
-            description="Enter where you want to go, your travel dates, companion, and travel style."
-            icon={<Lightbulb className="h-7 w-7 text-forest dark:text-terracotta" />}
+            title="Pick Destination & Style"
+            description="Choose your city, travel dates, travel companions, and preferred activities like food, culture, or adventure."
+            icon={<MapPin className="h-6 w-6 text-forest dark:text-terracotta" />}
           />
-          <Item
+          <StepCard
             stepNumber="02"
-            text="AI Generates Your Plan"
-            description="Our AI constructs morning, afternoon, and evening plans, verified top spots, and packing tips."
-            icon={<PlaneTakeoff className="h-7 w-7 text-forest dark:text-terracotta" />}
+            title="AI Builds Your Itinerary"
+            description="Receive a structured morning, afternoon, and evening schedule alongside verified landmarks, dining spots, and packing tips."
+            icon={<Sparkles className="h-6 w-6 text-forest dark:text-terracotta" />}
           />
-          <Item
+          <StepCard
             stepNumber="03"
-            text="Customise & Track Budget"
-            description="Add places, view interactive maps, record expenses, and invite friends to collaborate."
-            icon={<LogIn className="h-7 w-7 text-forest dark:text-terracotta" />}
+            title="Collaborate & Track Spend"
+            description="Fine-tune stops on interactive Google Maps, check live weather, invite travel buddies, and log trip expenses."
+            icon={<Users className="h-6 w-6 text-forest dark:text-terracotta" />}
+          />
+        </div>
+
+        {/* All-in-one Toolkit Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <FeaturePill
+            icon={<Map className="w-5 h-5 text-terracotta" />}
+            title="Interactive Maps"
+            subtitle="Pin & explore verified top places"
+          />
+          <FeaturePill
+            icon={<CloudSun className="w-5 h-5 text-forest dark:text-terracotta" />}
+            title="Weather Forecast"
+            subtitle="Live conditions for your destination"
+          />
+          <FeaturePill
+            icon={<Wallet className="w-5 h-5 text-terracotta" />}
+            title="Expense Tracker"
+            subtitle="Multi-currency spending insights"
+          />
+          <FeaturePill
+            icon={<Backpack className="w-5 h-5 text-forest dark:text-terracotta" />}
+            title="Smart Packing List"
+            subtitle="Tailored checklist you can tick off"
           />
         </div>
       </div>
@@ -44,31 +77,53 @@ const HowItWorks = () => {
   );
 };
 
-const Item = ({
+const StepCard = ({
   stepNumber,
-  text,
+  title,
   icon,
   description,
 }: {
   stepNumber: string;
-  text: string;
+  title: string;
   icon: ReactNode;
   description: string;
 }) => {
   return (
-    <article className="flex flex-col items-center text-center p-6 rounded-md bg-card border border-sand dark:border-border/60 shadow-sm hover:shadow-md transition-shadow relative group">
-      <div className="relative mb-5">
-        <div className="bg-sand/50 dark:bg-muted w-16 h-16 rounded-md items-center flex justify-center border border-sand dark:border-border/60">
+    <article className="flex flex-col items-start text-left p-7 rounded-xl bg-card border border-sand dark:border-border/60 shadow-sm hover:shadow-md transition-shadow">
+      <div className="flex items-center justify-between w-full mb-5">
+        <div className="bg-sand/50 dark:bg-muted w-12 h-12 rounded-lg flex items-center justify-center border border-sand dark:border-border/60">
           {icon}
         </div>
-        <span className="absolute -top-2.5 -right-2.5 bg-forest text-ivory text-[10px] font-bold w-6 h-6 rounded-full flex items-center justify-center shadow tracking-wider">
-          {stepNumber}
+        <span className="text-xs font-bold tracking-widest text-terracotta bg-terracotta/10 px-3 py-1 rounded-full">
+          STEP {stepNumber}
         </span>
       </div>
-      <h3 className="font-serif text-lg text-forest dark:text-ivory font-normal mb-2">{text}</h3>
+      <h3 className="font-serif text-xl text-forest dark:text-ivory font-normal mb-2">
+        {title}
+      </h3>
       <p className="text-sm text-muted-foreground leading-relaxed font-sans">{description}</p>
     </article>
   );
 };
+
+const FeaturePill = ({
+  icon,
+  title,
+  subtitle,
+}: {
+  icon: ReactNode;
+  title: string;
+  subtitle: string;
+}) => (
+  <div className="flex items-center gap-3.5 p-4 rounded-xl bg-card border border-sand dark:border-border/60">
+    <div className="w-10 h-10 rounded-lg bg-ivory dark:bg-muted flex items-center justify-center shrink-0 border border-sand/80 dark:border-border">
+      {icon}
+    </div>
+    <div>
+      <h4 className="text-sm font-semibold text-foreground">{title}</h4>
+      <p className="text-xs text-muted-foreground">{subtitle}</p>
+    </div>
+  </div>
+);
 
 export default HowItWorks;

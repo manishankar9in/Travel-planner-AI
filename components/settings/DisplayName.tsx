@@ -17,6 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
+import { User } from "lucide-react";
 
 const formSchema = z.object({
   firstName: z.string().min(1, { message: "First Name is mandatory!" }),
@@ -77,46 +78,63 @@ const DisplayName = () => {
   };
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-5 max-w-xl">
-        <div className="flex gap-4">
-          <FormField
-            control={form.control}
-            name="firstName"
-            render={({ field }) => (
-              <FormItem className="flex-1">
-                <FormLabel>First Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="John" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="lastName"
-            render={({ field }) => (
-              <FormItem className="flex-1">
-                <FormLabel>Last Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="Doe" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-        <Button
-          type="submit"
-          disabled={isSending}
-          className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
-        >
-          {isSending && <Loading className="h-4 w-4 text-white" />}
-          Save Changes
-        </Button>
-      </form>
-    </Form>
+    <article className="bg-card shadow-sm rounded-xl p-6 border border-sand dark:border-border">
+      <div className="flex items-center gap-2 border-b border-sand dark:border-border pb-3 mb-3">
+        <User className="w-4 h-4 text-terracotta shrink-0" />
+        <h2 className="font-serif text-xl text-forest dark:text-ivory font-normal">
+          Display Name
+        </h2>
+      </div>
+
+      <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
+        Update how your name appears to collaborators and in expense records.
+      </p>
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-w-xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="firstName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-xs uppercase tracking-wider font-semibold">
+                    First Name
+                  </FormLabel>
+                  <FormControl>
+                    <Input placeholder="John" className="border-sand dark:border-border h-10" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="lastName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-xs uppercase tracking-wider font-semibold">
+                    Last Name
+                  </FormLabel>
+                  <FormControl>
+                    <Input placeholder="Doe" className="border-sand dark:border-border h-10" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <Button
+            type="submit"
+            disabled={isSending}
+            className="h-10 px-6 bg-forest hover:bg-forest-hover text-ivory text-xs uppercase tracking-wider font-semibold flex items-center gap-2"
+          >
+            {isSending && <Loading className="h-4 w-4 text-ivory" />}
+            Save Changes
+          </Button>
+        </form>
+      </Form>
+    </article>
   );
 };
 

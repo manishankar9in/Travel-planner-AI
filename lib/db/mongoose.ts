@@ -1,14 +1,6 @@
 import dns from "dns";
 import mongoose, { Mongoose } from "mongoose";
 
-// Fix Windows Node.js querySrv ECONNREFUSED on MongoDB Atlas SRV connection strings
-try {
-  dns.setServers(["8.8.8.8", "1.1.1.1"]);
-  dns.setDefaultResultOrder?.("ipv4first");
-} catch (e) {
-  // Ignore in environments where setServers is restricted
-}
-
 const MONGODB_URI = process.env.MONGODB_URI!;
 
 if (!MONGODB_URI) {
@@ -29,19 +21,56 @@ if (!cached) {
   cached = global.mongooseCache = { conn: null, promise: null };
 }
 
+async function connectWithFallback(): Promise<Mongoose> {
+  const options = {
+    bufferCommands: false,
+    serverSelectionTimeoutMS: 5000,
+    connectTimeoutMS: 5000,
+  };
+
+  try {
+    dns.setDefaultResultOrder?.("ipv4first");
+  } catch {
+    // ignore
+  }
+
+  try {
+    return await mongoose.connect(MONGODB_URI, options);
+  } catch (err: any) {
+    const msg = String(err?.message || "");
+    const code = String(err?.code || "");
+    const isSrvDnsError =
+      code === "ECONNREFUSED" ||
+      code === "ETIMEOUT" ||
+      msg.includes("querySrv") ||
+      msg.includes("ECONNREFUSED");
+
+    if (!isSrvDnsError) throw err;
+
+    // Fallback for Windows networks whose local DNS refuses SRV records
+    let previousServers: string[] = [];
+    try {
+      previousServers = dns.getServers();
+      dns.setServers(["8.8.8.8", "1.1.1.1"]);
+      return await mongoose.connect(MONGODB_URI, options);
+    } catch (retryErr) {
+      try {
+        if (previousServers.length > 0) dns.setServers(previousServers);
+      } catch {
+        // ignore
+      }
+      throw retryErr;
+    }
+  }
+}
+
 export async function connectDB(): Promise<Mongoose> {
-  if (cached.conn) return cached.conn;
+  if (cached.conn && mongoose.connection.readyState === 1) {
+    return cached.conn;
+  }
 
   if (!cached.promise) {
-    try {
-      dns.setServers(["8.8.8.8", "1.1.1.1"]);
-      dns.setDefaultResultOrder?.("ipv4first");
-    } catch (e) {
-      // ignore
-    }
-    cached.promise = mongoose.connect(MONGODB_URI, {
-      bufferCommands: false,
-    }).catch((err) => {
+    cached.promise = connectWithFallback().catch((err) => {
       cached.promise = null;
       throw err;
     });

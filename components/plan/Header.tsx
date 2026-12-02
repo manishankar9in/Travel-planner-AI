@@ -18,20 +18,23 @@ const Header = ({ isPublic }: { isPublic: boolean }) => {
   return (
     <header
       className={cn(
-        "w-full border-b bottom-2 border-border/40 z-50 sticky top-0",
-        "bg-background backdrop-blur supports-[backdrop-filter]:bg-background/60"
+        "w-full border-b border-sand dark:border-border/60 z-50 sticky top-0",
+        "bg-background/95 backdrop-blur-sm supports-[backdrop-filter]:bg-background/85"
       )}
     >
-      <nav className="lg:px-20 px-5 py-3 mx-auto">
-        <div className="flex justify-evenly w-full">
-          <div className="flex gap-8 justify-center items-center">
+      <nav className="max-w-7xl px-5 sm:px-8 py-3.5 mx-auto">
+        <div className="flex justify-between items-center gap-4 w-full">
+          <div className="flex gap-8 items-center">
+            <div className="md:hidden flex items-center">
+              <MobileMenu isPublic={isPublic} />
+            </div>
             <Logo />
-            <ul className="gap-4 text-sm hidden lg:flex items-center justify-center">
+            <ul className="gap-6 text-sm hidden lg:flex items-center">
               {isAuthenticated && (
                 <li className="hover:underline hover:underline-offset-4 transition-all duration-300 cursor-pointer text-foreground">
                   <Link
                     href="/dashboard"
-                    className="hidden md:block hover:underline cursor-pointer hover:underline-offset-4 text-foreground text-sm"
+                    className="hover:underline cursor-pointer hover:underline-offset-4 text-foreground text-sm font-medium"
                     scroll
                   >
                     Dashboard
@@ -41,7 +44,7 @@ const Header = ({ isPublic }: { isPublic: boolean }) => {
               <li className="hover:underline hover:underline-offset-4 transition-all duration-300 cursor-pointer text-foreground">
                 <Link
                   href="/community-plans"
-                  className="hidden md:block hover:underline cursor-pointer hover:underline-offset-4 text-foreground text-sm"
+                  className="hover:underline cursor-pointer hover:underline-offset-4 text-foreground text-sm font-medium"
                   scroll
                 >
                   Community Plans
@@ -50,11 +53,7 @@ const Header = ({ isPublic }: { isPublic: boolean }) => {
             </ul>
           </div>
 
-          <div className="md:hidden flex gap-6 flex-1">
-            <MobileMenu isPublic={isPublic} />
-          </div>
-
-          <div className="flex gap-4 justify-end items-center flex-1">
+          <div className="flex gap-3 justify-end items-center">
             {isLoading ? (
               <Loading />
             ) : !isAuthenticated ? (

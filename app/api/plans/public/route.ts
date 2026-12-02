@@ -19,13 +19,18 @@ export async function GET(req: NextRequest) {
     }
 
     let plans = await Plan.find(query)
+      .select("_id nameoftheplace imageUrl fromDate toDate companion isPublished createdAt")
       .sort({ createdAt: -1 })
       .limit(limit)
       .lean();
 
     // Fallback: return any available plans if none published
     if (plans.length === 0 && !companion) {
-      plans = await Plan.find({}).sort({ createdAt: -1 }).limit(limit).lean();
+      plans = await Plan.find({})
+        .select("_id nameoftheplace imageUrl fromDate toDate companion isPublished createdAt")
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .lean();
     }
 
     return NextResponse.json(

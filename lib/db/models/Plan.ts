@@ -96,6 +96,13 @@ export interface IPlan extends Document {
   isPublished: boolean;
   // Sharing
   sharedWith: string[]; // array of user IDs with access
+  sharedAccess?: {
+    userId: string;
+    email?: string;
+    name?: string;
+    joinedAt?: Date;
+  }[];
+  preferredCurrency?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -121,6 +128,15 @@ const PlanSchema = new Schema<IPlan>(
     companion: { type: String },
     isPublished: { type: Boolean, default: false },
     sharedWith: [{ type: String }],
+    sharedAccess: [
+      {
+        userId: { type: String, required: true },
+        email: { type: String },
+        name: { type: String },
+        joinedAt: { type: Date, default: Date.now },
+      },
+    ],
+    preferredCurrency: { type: String, default: "USD" },
   },
   { timestamps: true }
 );

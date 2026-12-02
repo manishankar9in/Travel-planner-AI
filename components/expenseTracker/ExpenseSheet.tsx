@@ -17,7 +17,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -32,8 +31,7 @@ import {
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
-
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -44,9 +42,10 @@ import {
 import { expenseCategories } from "@/lib/constants";
 import UserDropdown from "@/components/expenseTracker/UserDropdown";
 import currencies from "@/lib/currencies.json";
+import { useToast } from "@/components/ui/use-toast";
 
 const formSchema = z.object({
-  purpose: z.string().min(2).max(50),
+  purpose: z.string().min(2, "Please enter at least 2 characters").max(50),
   category: z.union([
     z.literal("commute"),
     z.literal("food"),
@@ -55,7 +54,7 @@ const formSchema = z.object({
     z.literal("accomodations"),
     z.literal("others"),
   ]),
-  amount: z.coerce.number(),
+  amount: z.coerce.number().positive("Amount must be greater than 0"),
   date: z.date(),
   userId: z.string(),
 });
@@ -65,57 +64,75 @@ export default function ExpenseSheet({
   data,
   edit,
   preferredCurrency,
+  onSuccess,
 }: {
   planId: string;
   edit?: boolean;
   data?: any;
   preferredCurrency: string;
+  onSuccess?: () => void;
 }) {
-  if (edit && !data) return null;
-
   const [open, setOpen] = useState(false);
+  const [dateOpen, setDateOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const { user } = useAuth();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      purpose: "",
+      amount: 0,
       userId: user?.id ?? "",
       date: new Date(),
     },
   });
 
   useEffect(() => {
-    if (user?.id) {
-      form.setValue("userId", user.id);
+    if (!open) {
+      setDateOpen(false);
+      // Ensure body pointer-events never remain locked after closing nested portals
+      if (typeof document !== "undefined") {
+        document.body.style.pointerEvents = "";
+      }
     }
-  }, [user, form]);
+  }, [open]);
 
   useEffect(() => {
-    if (!edit) return;
-    if (data) {
-      form.setValue("purpose", data.purpose || data.description || "");
-      form.setValue("amount", data.amount);
-      form.setValue("category", data.category);
-      form.setValue("userId", data.userId || user?.id || "");
-      form.setValue("date", new Date(data.date));
+    if (user?.id && !edit) {
+      form.setValue("userId", user.id);
     }
+  }, [user, edit, form]);
+
+  useEffect(() => {
+    if (!edit || !data) return;
+    form.reset({
+      purpose: data.purpose || data.description || "",
+      amount: data.amount ?? 0,
+      category: data.category || "others",
+      userId: data.userId || user?.id || "",
+      date: data.date ? new Date(data.date) : new Date(),
+    });
   }, [edit, data, user, form]);
 
+  if (edit && !data) return null;
+
   const currency = preferredCurrency
-    ? currencies.find((c) => c.cc.includes(preferredCurrency))?.symbol
+    ? currencies.find((c) => c.cc.includes(preferredCurrency))?.symbol || preferredCurrency
     : "$";
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!user || !user.id) return;
-    form.reset();
-    setOpen(false);
+    if (!user?.id) return;
+    setSubmitting(true);
 
     try {
-      await fetch("/api/expenses", {
-        method: "POST",
+      const res = await fetch("/api/expenses", {
+        method: edit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...(edit ? { id: data._id } : {}),
           planId,
+          userId: values.userId || user.id,
           amount: values.amount,
           category: values.category,
           purpose: values.purpose,
@@ -124,9 +141,34 @@ export default function ExpenseSheet({
           date: values.date.getTime(),
         }),
       });
-      window.location.reload();
-    } catch (e) {
-      console.error("Expense save failed:", e);
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error || "Failed to save expense");
+      }
+
+      toast({
+        description: edit ? "Expense updated!" : "Expense added!",
+      });
+      if (!edit) {
+        form.reset({
+          purpose: "",
+          amount: 0,
+          category: undefined as any,
+          userId: user.id,
+          date: new Date(),
+        });
+      }
+      setOpen(false);
+      onSuccess?.();
+    } catch (e: any) {
+      toast({
+        title: "Error",
+        description: e?.message || "Failed to save expense",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -134,32 +176,33 @@ export default function ExpenseSheet({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         {edit ? (
-          <span className="hover:underline hover:underline-offset-2 text-blue-600 hover:font-medium cursor-pointer">
+          <button
+            type="button"
+            className="hover:underline hover:underline-offset-2 text-forest dark:text-terracotta font-medium cursor-pointer text-left"
+          >
             {data?.purpose || data?.description}
-          </span>
+          </button>
         ) : (
           <Button
             size="sm"
             variant="default"
-            className="bg-blue-600 hover:bg-blue-700 text-white"
+            className="bg-forest hover:bg-forest-hover text-ivory text-xs uppercase tracking-wider font-semibold"
           >
             Add a New Expense
           </Button>
         )}
       </SheetTrigger>
-      <SheetContent>
+      <SheetContent className="overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>{edit ? "Edit Expense" : "Add Expense"}</SheetTitle>
+          <SheetTitle className="font-serif text-2xl font-normal text-forest dark:text-ivory">
+            {edit ? "Edit Expense" : "Add Expense"}
+          </SheetTitle>
           <SheetDescription>
-            {edit ? "Edit" : "Add"} your expenses during the travel to
-            efficiently track it at the end.
+            {edit ? "Update" : "Log"} your expenses during the trip to track your budget.
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-8 pt-5"
-          >
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 pt-6">
             <FormField
               control={form.control}
               name="purpose"
@@ -167,10 +210,7 @@ export default function ExpenseSheet({
                 <FormItem>
                   <FormLabel>For</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="What purpose did you spend on?"
-                      {...field}
-                    />
+                    <Input placeholder="What did you spend on?" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -228,13 +268,9 @@ export default function ExpenseSheet({
               name="amount"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Amount({currency})</FormLabel>
+                  <FormLabel>Amount ({currency})</FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
-                      placeholder={`e.g. ${currency} 100`}
-                      {...field}
-                    />
+                    <Input type="number" step="any" placeholder={`e.g. 100`} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -246,49 +282,48 @@ export default function ExpenseSheet({
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>On</FormLabel>
-                  <FormControl>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant={"outline"}
-                            className={cn(
-                              "w-full pl-3 text-left font-normal",
-                              !field.value && "text-muted-foreground"
-                            )}
-                          >
-                            {field.value ? (
-                              format(field.value, "PPP")
-                            ) : (
-                              <span>Pick a date</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent
-                        className="w-auto p-0 z-50 bg-background"
-                        align="start"
-                      >
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                        />
-                      </PopoverContent>
-                    </Popover>
-                  </FormControl>
+                  <Popover open={dateOpen} onOpenChange={setDateOpen} modal={false}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className={cn(
+                            "w-full pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      className="w-auto p-0 z-[60] bg-background pointer-events-auto"
+                      align="start"
+                    >
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={(d) => {
+                          if (d) {
+                            field.onChange(d);
+                            setDateOpen(false);
+                          }
+                        }}
+                      />
+                    </PopoverContent>
+                  </Popover>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <Button
               type="submit"
-              className={cn("text-white w-full", {
-                "bg-teal-600 hover:bg-teal-700": edit,
-                "bg-blue-600 hover:bg-blue-700": !edit,
-              })}
+              disabled={submitting}
+              className="bg-forest hover:bg-forest-hover text-ivory w-full text-xs uppercase tracking-wider font-semibold h-10"
             >
+              {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               {edit ? "Update" : "Add"} Expense
             </Button>
           </form>

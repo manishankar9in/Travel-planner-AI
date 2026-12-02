@@ -20,7 +20,10 @@ export interface ExpenseItem {
   [key: string]: any;
 }
 
-export const getColumns = (currency: string): ColumnDef<ExpenseItem>[] => {
+export const getColumns = (
+  currency: string,
+  onRefresh?: () => void
+): ColumnDef<ExpenseItem>[] => {
   return [
     {
       id: "select",
@@ -45,7 +48,8 @@ export const getColumns = (currency: string): ColumnDef<ExpenseItem>[] => {
       enableHiding: false,
     },
     {
-      accessorKey: "purpose",
+      id: "purpose",
+      accessorFn: (row) => row.purpose || row.description || "",
       header: () => <div className="text-left">For</div>,
       cell: ({ row }) => (
         <ExpenseSheet
@@ -53,6 +57,7 @@ export const getColumns = (currency: string): ColumnDef<ExpenseItem>[] => {
           edit
           data={row.original}
           preferredCurrency={currency}
+          onSuccess={onRefresh}
         />
       ),
     },
@@ -124,7 +129,7 @@ export const getColumns = (currency: string): ColumnDef<ExpenseItem>[] => {
       header: () => <div className="text-right">Actions</div>,
       cell: ({ row }) => (
         <div className="text-right">
-          <DropDownActions row={row} />
+          <DropDownActions row={row} onDeleted={onRefresh} />
         </div>
       ),
     },

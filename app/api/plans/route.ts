@@ -15,9 +15,18 @@ export async function GET() {
     await connectDB();
     const plans = await Plan.find({
       $or: [{ userId: user.id }, { sharedWith: user.id }],
-    }).sort({ createdAt: -1 }).lean();
+    })
+      .select("_id nameoftheplace imageUrl fromDate toDate userId sharedWith isPublished createdAt")
+      .sort({ createdAt: -1 })
+      .lean();
 
-    return NextResponse.json(plans);
+    const formatted = plans.map((p: any) => ({
+      ...p,
+      _id: p._id.toString(),
+      isSharedPlan: p.userId !== user.id,
+    }));
+
+    return NextResponse.json(formatted);
   } catch (error) {
     console.error("[GET /api/plans]", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
