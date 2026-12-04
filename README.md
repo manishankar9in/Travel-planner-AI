@@ -2,88 +2,82 @@
 
 ### Plan Smarter. Travel Better. Explore More.
 
-An AI-powered travel planning platform that helps users create personalized travel itineraries, discover destinations, explore attractions, manage trip expenses, and collaborate with travel companions — all in one place.
+<p align="center">
+  <a href="https://travelplannerai-six.vercel.app/"><strong>🌐 Live Demo</strong></a> |
+  <a href="https://github.com/manishankar9in/AI-Travel-Planner"><strong>💻 GitHub Repository</strong></a>
+</p>
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Next.js-14-black?logo=next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)" />
-&#x20; \<img src="[https://img.shields.io/badge/React-18-61DAFB?logo=react](https://img.shields.io/badge/React-18-61DAFB?logo=react)" />
-&#x20; \<img src="[https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)" />
-&#x20; \<img src="[https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss)" />
-&#x20; \<img src="[https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb](https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb)" />
-&#x20; \<img src="[https://img.shields.io/badge/OpenAI-API-412991?logo=openai](https://img.shields.io/badge/OpenAI-API-412991?logo=openai)" />
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-14-black?logo=next.js" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb" alt="MongoDB" />
+  <img src="https://img.shields.io/badge/OpenAI-API-412991?logo=openai" alt="OpenAI" />
+</p>
 
 ---
 
 ## 🌍 Overview
 
-AI Travel Planner is a full-stack web application designed to simplify travel planning through artificial intelligence and modern web technologies.
+AI Travel Planner is a full-stack web application designed to simplify travel planning using artificial intelligence and modern web technologies.
 
-Users can provide their destination, travel dates, budget, companions, and activity preferences to generate personalized travel plans.
+Users can enter their destination, travel dates, budget, companions, and activity preferences to generate personalized travel itineraries.
 
-The platform combines AI-generated itineraries with destination information, interactive maps, weather updates, expense tracking, and collaborative planning tools to deliver a complete travel planning experience.
+The platform brings together AI-powered itinerary generation, destination discovery, interactive maps, weather information, expense tracking, and collaborative travel planning in one place.
+
+**Try the application:** https://travelplannerai-six.vercel.app/
 
 ## ✨ Key Features
 
 ### 🤖 AI-Powered Travel Planning
-
 - Generate personalized travel itineraries using AI.
 - Organize activities into morning, afternoon, and evening schedules.
 - Customize plans based on travel preferences and companions.
 - Discover recommended attractions and experiences.
-- Refine travel plans according to changing requirements.
 
 ### 📍 Destination Discovery
-
-- Explore popular destinations.
-- Discover tourist attractions and hidden places.
+- Explore popular travel destinations.
+- Discover tourist attractions and places to visit.
 - Find local food and dining recommendations.
 - View destination information and travel insights.
-- Access location-based suggestions.
 
 ### 🗺️ Interactive Google Maps
-
 - Explore destinations and nearby attractions.
 - Visualize travel locations on interactive maps.
 - Add and customize itinerary stops.
 - Use location autocomplete for destination selection.
 
 ### 🌤️ Weather Information
-
 - Retrieve destination weather information.
 - View weather conditions while planning trips.
-- Make better travel decisions using weather insights.
+- Use weather insights to support travel decisions.
 
 ### 💰 Travel Expense Tracker
-
 - Record and manage travel expenses.
 - Organize spending throughout a trip.
 - View expense summaries and metrics.
 - Support multiple currencies.
 
 ### 👥 Collaborative Travel Planning
-
 - Invite friends and travel companions through email.
 - Collaborate on shared travel plans.
 - Manage collaborators and invitations.
 - Share travel plans with other users.
 
 ### 🌐 Community Travel Plans
-
 - Explore publicly shared travel itineraries.
 - Discover travel ideas from other users.
 - Publish and share travel plans.
 - Get inspiration from community experiences.
 
 ### 🔐 Authentication & User Management
-
-- Secure user authentication through Supabase.
+- User authentication through Supabase.
 - Email verification and account management.
 - Forgot-password and password-reset workflows.
 - Protected routes and authenticated API requests.
 
 ### 🎨 User Experience
-
 - Responsive interface for desktop and mobile.
 - Light and dark themes.
 - Interactive components and smooth navigation.
@@ -93,22 +87,22 @@ The platform combines AI-generated itineraries with destination information, int
 
 ## 🛠️ Technology Stack
 
-| Technology      | Purpose                               |
-| --------------- | ------------------------------------- |
-| Next.js 14      | Full-stack application framework      |
-| React.js        | User interface development            |
-| TypeScript      | Type-safe development                 |
-| Tailwind CSS    | Responsive styling                    |
-| shadcn/ui       | Reusable UI components                |
-| Supabase Auth   | Authentication and session management |
-| MongoDB         | Application data storage              |
-| Mongoose        | MongoDB object modeling               |
-| OpenAI API      | AI-powered itinerary generation       |
-| Google Maps API | Maps, places and autocomplete         |
-| Unsplash API    | Destination images                    |
-| OpenWeatherMap  | Weather information                   |
-| Resend          | Email invitations                     |
-| Vercel          | Application deployment                |
+| Technology | Purpose |
+|---|---|
+| Next.js 14 | Full-stack application framework |
+| React.js | User interface development |
+| TypeScript | Type-safe development |
+| Tailwind CSS | Responsive styling |
+| shadcn/ui | Reusable UI components |
+| Supabase Auth | Authentication and session management |
+| MongoDB | Application data storage |
+| Mongoose | MongoDB object modeling |
+| OpenAI API | AI-powered itinerary generation |
+| Google Maps API | Maps, places and autocomplete |
+| Unsplash API | Destination images |
+| OpenWeatherMap | Weather information |
+| Resend | Email invitations |
+| Vercel | Application deployment |
 
 ---
 
@@ -186,7 +180,7 @@ npm install
 
 ### 4. Configure Environment Variables
 
-Create a `.env.local` file in the root directory.
+Create a `.env.local` file in the project root directory.
 
 Add the required environment variables:
 
@@ -212,7 +206,7 @@ UNSPLASH_ACCESS_KEY=
 # OpenWeatherMap
 OPEN_WEATHER_MAP_API_KEY=
 
-# Resend Email Service (Optional)
+# Resend Email Service
 RESEND_API_KEY=
 ```
 
@@ -246,16 +240,13 @@ The project integrates with the following services:
 
 ---
 
-## 🚀 Deployment
+## 🚀 Live Deployment
 
-The application can be deployed using Vercel.
+The application is deployed using Vercel.
 
-1. Push the project to GitHub.
-2. Import the repository into Vercel.
-3. Configure the required environment variables.
-4. Deploy the application.
-5. Configure authentication redirect URLs and external API settings for the deployed domain.
-6. Verify database connectivity and application functionality.
+**Live Application:** https://travelplannerai-six.vercel.app/
+
+**GitHub Repository:** https://github.com/manishankar9in/AI-Travel-Planner
 
 ---
 
@@ -290,7 +281,12 @@ Computer Science Engineering (AI & ML)
 
 - GitHub: [@manishankar9in](https://github.com/manishankar9in)
 - Project Repository: [AI Travel Planner](https://github.com/manishankar9in/AI-Travel-Planner)
+- Live Demo: [AI Travel Planner](https://travelplannerai-six.vercel.app/)
 
 ---
 
-\<p align="center">   \<b>Built with ❤️ using AI and modern web technologies.\</b>   \<br/>   Plan Smarter. Travel Better. ✈️ \</p>
+<p align="center">
+  <strong>Built with ❤️ using AI and modern web technologies.</strong>
+  <br />
+  Plan Smarter. Travel Better. ✈️
+</p>
