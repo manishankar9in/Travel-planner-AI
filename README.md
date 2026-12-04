@@ -1,104 +1,296 @@
-<p><a target="_blank" href="https://app.eraser.io/workspace/ITHfX2CmBRfVZimKKniY" id="edit-in-eraser-github-link"><img alt="Edit in Eraser" src="https://firebasestorage.googleapis.com/v0/b/second-petal-295822.appspot.com/o/images%2Fgithub%2FOpen%20in%20Eraser.svg?alt=media&amp;token=968381c8-a7e7-472a-8ed6-4a6626da5501"></a></p>
+# ✈️ AI Travel Planner
+
+### Plan Smarter. Travel Better. Explore More.
+
+An AI-powered travel planning platform that helps users create personalized travel itineraries, discover destinations, explore attractions, manage trip expenses, and collaborate with travel companions — all in one place.
+
+\<p align="center">
+&#x20; \<img src="[https://img.shields.io/badge/Next.js-14-black?logo=next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)" />
+&#x20; \<img src="[https://img.shields.io/badge/React-18-61DAFB?logo=react](https://img.shields.io/badge/React-18-61DAFB?logo=react)" />
+&#x20; \<img src="[https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)" />
+&#x20; \<img src="[https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss)" />
+&#x20; \<img src="[https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb](https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb)" />
+&#x20; \<img src="[https://img.shields.io/badge/OpenAI-API-412991?logo=openai](https://img.shields.io/badge/OpenAI-API-412991?logo=openai)" />
+\</p>
 
 ---
 
-## 🚀 **Exciting News: Travel Planner AI is now Rutugo!** ✈️
+## 🌍 Overview
 
-> **The Journey Continues with a New Name and Enhanced Experience**
+AI Travel Planner is a full-stack web application designed to simplify travel planning through artificial intelligence and modern web technologies.
 
-We're thrilled to announce that **Travel Planner AI** has evolved into **[Rutugo](https://rutugo.com)** - a more powerful, intuitive, and comprehensive travel planning platform! 🌟
+Users can provide their destination, travel dates, budget, companions, and activity preferences to generate personalized travel plans.
 
-### 🎯 **What's Changed?**
+The platform combines AI-generated itineraries with destination information, interactive maps, weather updates, expense tracking, and collaborative planning tools to deliver a complete travel planning experience.
 
-- **🎨 Fresh Brand Identity**: Rutugo represents our commitment to smarter, more personalized travel experiences
-- **🗺️ Tailored Itineraries**: AI-powered personalized trip plans crafted specifically for your preferences and travel style
-- **📍 Top Spots Unveiled**: Advanced discovery system for must-see attractions and hidden gems at every destination
-- **🍜 Foodie Hotspots**: Curated local dining recommendations from culinary experts and fellow travelers
-- **👥 Community Plans**: Explore and get inspired by travel plans from a vibrant community of fellow travelers
-- **✉️ Enhanced Collaboration**: Seamless email invite system to plan together with friends, family, and colleagues in real-time
-- **🌍 Comprehensive City & Country Guides**: Expert insights and insider tips for every destination worldwide
-- **🔗 Meta-searched Booking Integration**: Aggregated booking links for flights (Skyscanner), hotels (Kayak), and activities (Viator, GetYourGuide)
-- **🔄 Smart Plan Refinement**: Dynamically adjust travel dates, budget, and stops in seconds with AI-powered optimization
-- **✅ Feasibility Check System**: Advanced validation ensures your travel plans are realistic and achievable before booking
-- **🎯 Multi-Step Plan Creation**: Enhanced 4-step guided process - "Set Your Course" → "Plan Your Comfort Zone" → "Fine-Tune Your Adventure" → "Feasibility Check"
-- **🤖 Enhanced LLM Integration**: Improved AI algorithms for more accurate, contextual, and personalized travel recommendations
-- **📱 Seamless User Experience**: Redesigned interface with improved navigation, responsive design, and intuitive workflows
+## ✨ Key Features
 
-### 🌍 **Why Rutugo?**
+### 🤖 AI-Powered Travel Planning
 
-The name "Rutugo" embodies the spirit of exploration and discovery - "_Ru_" (journey) + "_tu_" (you) + "_go_" = **Your journey, your way, let's go!**
+- Generate personalized travel itineraries using AI.
+- Organize activities into morning, afternoon, and evening schedules.
+- Customize plans based on travel preferences and companions.
+- Discover recommended attractions and experiences.
+- Refine travel plans according to changing requirements.
 
-### 🔗 **Experience the Evolution**
+### 📍 Destination Discovery
 
-**[Visit Rutugo.com →](https://rutugo.com)** to explore the next generation of AI-powered travel planning
+- Explore popular destinations.
+- Discover tourist attractions and hidden places.
+- Find local food and dining recommendations.
+- View destination information and travel insights.
+- Access location-based suggestions.
+
+### 🗺️ Interactive Google Maps
+
+- Explore destinations and nearby attractions.
+- Visualize travel locations on interactive maps.
+- Add and customize itinerary stops.
+- Use location autocomplete for destination selection.
+
+### 🌤️ Weather Information
+
+- Retrieve destination weather information.
+- View weather conditions while planning trips.
+- Make better travel decisions using weather insights.
+
+### 💰 Travel Expense Tracker
+
+- Record and manage travel expenses.
+- Organize spending throughout a trip.
+- View expense summaries and metrics.
+- Support multiple currencies.
+
+### 👥 Collaborative Travel Planning
+
+- Invite friends and travel companions through email.
+- Collaborate on shared travel plans.
+- Manage collaborators and invitations.
+- Share travel plans with other users.
+
+### 🌐 Community Travel Plans
+
+- Explore publicly shared travel itineraries.
+- Discover travel ideas from other users.
+- Publish and share travel plans.
+- Get inspiration from community experiences.
+
+### 🔐 Authentication & User Management
+
+- Secure user authentication through Supabase.
+- Email verification and account management.
+- Forgot-password and password-reset workflows.
+- Protected routes and authenticated API requests.
+
+### 🎨 User Experience
+
+- Responsive interface for desktop and mobile.
+- Light and dark themes.
+- Interactive components and smooth navigation.
+- Personalized dashboard for managing travel plans.
 
 ---
 
-_This repository showcases the original Travel Planner AI codebase and serves as a foundation for the enhanced Rutugo platform._
+## 🛠️ Technology Stack
+
+| Technology      | Purpose                               |
+| --------------- | ------------------------------------- |
+| Next.js 14      | Full-stack application framework      |
+| React.js        | User interface development            |
+| TypeScript      | Type-safe development                 |
+| Tailwind CSS    | Responsive styling                    |
+| shadcn/ui       | Reusable UI components                |
+| Supabase Auth   | Authentication and session management |
+| MongoDB         | Application data storage              |
+| Mongoose        | MongoDB object modeling               |
+| OpenAI API      | AI-powered itinerary generation       |
+| Google Maps API | Maps, places and autocomplete         |
+| Unsplash API    | Destination images                    |
+| OpenWeatherMap  | Weather information                   |
+| Resend          | Email invitations                     |
+| Vercel          | Application deployment                |
 
 ---
 
-# Travel Planner AI - Gateway to Seamless Smart Travel Plan
+## 🏗️ Project Architecture
 
-Welcome to Travel Planner AI, your ultimate travel companion designed to simplify the process of planning your next adventure.
-Whether you're dreaming of a weekend getaway or a month-long expedition, Travel Planner AI is here to help you meticulously craft your next travel itinerary.
+The application follows a full-stack architecture using Next.js API routes to connect the frontend with external services and the database.
 
-## Overview
+```text
+AI-Travel-Planner/
+│
+├── app/
+│   ├── (home)/              # Landing page
+│   ├── api/                 # Backend API routes
+│   │   ├── auth/
+│   │   ├── expenses/
+│   │   ├── feedback/
+│   │   ├── invites/
+│   │   ├── plans/
+│   │   └── weather/
+│   ├── auth/                # Authentication pages
+│   ├── dashboard/           # User dashboard
+│   ├── community-plans/     # Public travel plans
+│   └── plans/               # Travel plan management
+│
+├── components/
+│   ├── auth/
+│   ├── dashboard/
+│   ├── expenseTracker/
+│   ├── home/
+│   ├── plan/
+│   ├── sections/
+│   ├── settings/
+│   └── ui/
+│
+├── contexts/                # Application contexts
+├── hooks/                   # Custom React hooks
+├── lib/
+│   ├── auth/
+│   ├── db/
+│   ├── openai/
+│   ├── places/
+│   ├── supabase/
+│   └── actions/
+│
+├── convex/                  # Existing Convex-related source files
+├── public/                  # Static assets
+├── middleware.ts            # Route protection
+├── package.json
+└── README.md
+```
 
-Travel Planner AI is a Software as a Service (SaaS) product that leverages cutting-edge technologies to streamline the travel planning process.
-By simply providing a prompt such as "2 days trip to London with budget $1000," our AI-powered tool generates comprehensive travel plans tailored to your preferences.
+---
 
-![image](https://github.com/hardikverma22/travel-planner-ai/assets/26103679/de21a51b-6d95-427c-a00a-b919dd09c56e)
+## ⚙️ Getting Started
 
-## Demo
+Follow these steps to run the project locally.
 
-Check out the live demo [﻿here](https://travelplannerai.site/).
+### 1. Clone the Repository
 
-## Key Functional Features
+```bash
+git clone https://github.com/manishankar9in/AI-Travel-Planner.git
+```
 
-- **Top Spots Unveiled:** Discover hidden gems and popular attractions effortlessly.
-- **Tailored Itineraries:** Plan your days seamlessly with custom-tailored schedules.
-- **Optimal Timing:** Learn the best time to visit your destinations for an unparalleled experience.
-- **Foodie Hotspots:** Indulge in culinary delights with recommendations from local experts.
-- **Prime Experiences:** Immerse yourself in unforgettable moments curated just for you.
-- **Expense Tracker:** Effectively track your expenses throughout your journey and can revisit later as well.
-- **Email Invite:** Invite your friend and colleagues to your desired plan and collaborate together.
+### 2. Navigate to the Project
 
-## Architecture
+```bash
+cd AI-Travel-Planner
+```
 
-![Architecture Diagram](/.eraser/ITHfX2CmBRfVZimKKniY___02a0ac4RaOW4qPyzxPn66zodRbA3___---figure---ve0MOtPUnuyQd2KhDYy9V---figure---s1GcusGonEODvuhKC9v8rQ.png "Architecture Diagram")
+### 3. Install Dependencies
 
-![Email Flow](/.eraser/ITHfX2CmBRfVZimKKniY___02a0ac4RaOW4qPyzxPn66zodRbA3___---figure---6HMnI9tpLngtE2PcNIhPL---figure---wYeVIfbY5wm_ADKyKI0VPQ.png "Email Flow")
+```bash
+npm install
+```
 
-## Installation
+### 4. Configure Environment Variables
 
-To run the Travel Planner AI, follow these steps:
+Create a `.env.local` file in the root directory.
 
-1. Clone the repository:git clone [﻿https://github.com/hardikverma22/travel-planner-ai](https://github.com/hardikverma22/travel-planner-ai)
-2. Navigate to the project directory:cd travel-planner-ai
-3. Install the dependencies:npm install
-4. Start the development server:npm run dev
-5. Open your browser and visit [﻿http://localhost:3000](http://localhost:3000/) to see the app in action.
+Add the required environment variables:
 
-## Technologies Used
+```env
+# Supabase Authentication
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
 
-- Travel Planner AI is built using cutting-edge technologies to ensure a seamless user experience.
-- **Next.js 14:** Leveraging the latest advancements in Next.js for efficient web application development.
-- **Tailwind CSS with Shadcn-UI:** Utilizing Tailwind CSS with Shadcn-UI for responsive and visually stunning user interfaces.
-- **Convex Backend Platform:** Powering our backend infrastructure for robust performance and scalability.
-- **OpenAI APIs:** Harnessing the power of OpenAI's APIs for intelligent content generation and natural language processing.
-- **Clerk:** Providing secure authentication solutions to safeguard user accounts and data.
-- **Razorpay:** Facilitating seamless payment processing supporting wide range of payment methods.
-- **Resend:** For sending email invites using my custom domain.
+# MongoDB Database
+MONGODB_URI=
 
-## Contributing
+# OpenAI API
+OPENAI_API_KEY=
 
-Contributions are welcome! If you'd like to contribute to Shoe Forge, please follow these steps:
+# Google Maps
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID=DEMO_MAP_ID
+
+# Unsplash
+UNSPLASH_ACCESS_KEY=
+
+# OpenWeatherMap
+OPEN_WEATHER_MAP_API_KEY=
+
+# Resend Email Service (Optional)
+RESEND_API_KEY=
+```
+
+**Important:** Obtain API keys from their respective service providers. Never commit `.env.local` or expose secret keys in your GitHub repository.
+
+### 5. Start the Development Server
+
+```bash
+npm run dev
+```
+
+### 6. Open in Browser
+
+```text
+http://localhost:3000
+```
+
+---
+
+## 🔑 External Services
+
+The project integrates with the following services:
+
+- **Supabase:** User authentication and session management.
+- **MongoDB Atlas:** Persistent application data storage.
+- **OpenAI:** AI-powered travel itinerary generation.
+- **Google Maps Platform:** Location discovery and interactive maps.
+- **Unsplash:** Destination images.
+- **OpenWeatherMap:** Weather information.
+- **Resend:** Email invitation delivery.
+
+---
+
+## 🚀 Deployment
+
+The application can be deployed using Vercel.
+
+1. Push the project to GitHub.
+2. Import the repository into Vercel.
+3. Configure the required environment variables.
+4. Deploy the application.
+5. Configure authentication redirect URLs and external API settings for the deployed domain.
+6. Verify database connectivity and application functionality.
+
+---
+
+## 🔮 Future Enhancements
+
+- Advanced AI-based travel recommendations.
+- Improved itinerary optimization.
+- More detailed budget forecasting.
+- Additional travel booking integrations.
+- Enhanced location-based recommendations.
+- More intelligent travel assistance.
+
+---
+
+## 🤝 Contributing
+
+Contributions, suggestions, and improvements are welcome.
 
 1. Fork the repository.
-2. Create a new branch for your feature or bug fix.
-3. Make your changes and commit them.
-4. Push your changes to your fork.
-5. Submit a pull request to the main branch of the original repository.
+2. Create a new feature branch.
+3. Implement your changes.
+4. Commit and push your changes.
+5. Submit a pull request.
 
-<!--- Eraser file: https://app.eraser.io/workspace/ITHfX2CmBRfVZimKKniY --->
+---
+
+## 👨‍💻 Developer
+
+**Mani Shankar Yellumgudla**
+
+Computer Science Engineering (AI & ML)
+
+- GitHub: [@manishankar9in](https://github.com/manishankar9in)
+- Project Repository: [AI Travel Planner](https://github.com/manishankar9in/AI-Travel-Planner)
+
+---
+
+\<p align="center">   \<b>Built with ❤️ using AI and modern web technologies.\</b>   \<br/>   Plan Smarter. Travel Better. ✈️ \</p>
