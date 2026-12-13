@@ -13,7 +13,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
-import { Loader2, Mail, Chrome, ArrowLeft, KeyRound } from "lucide-react";
+import { Loader2, Mail, ArrowLeft, KeyRound } from "lucide-react";
+import { SiGooglechrome } from "react-icons/si";
 
 export default function SignInModal({ trigger }: { trigger?: React.ReactNode }) {
   const { signInWithGoogle, signInWithEmail, signUpWithEmail, resetPasswordForEmail } = useAuth();
@@ -105,7 +106,7 @@ export default function SignInModal({ trigger }: { trigger?: React.ReactNode }) 
                 {googleLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Chrome className="h-4 w-4" />
+                  <SiGooglechrome className="h-4 w-4" />
                 )}
                 Continue with Google
               </Button>
