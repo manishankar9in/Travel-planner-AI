@@ -9,7 +9,7 @@ const getOpenAIClient = () => {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     throw new Error(
-      "OPENAI_API_KEY is not configured. Please set OPENAI_API_KEY in your environment or Convex dashboard."
+      "OPENAI_API_KEY is not configured. Please set OPENAI_API_KEY in your .env.local or deployment environment."
     );
   }
   return new OpenAI({ apiKey });

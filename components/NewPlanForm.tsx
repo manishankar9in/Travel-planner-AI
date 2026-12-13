@@ -50,8 +50,6 @@ const NewPlanForm = ({
   closeModal: Dispatch<SetStateAction<boolean>>;
 }) => {
   const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) return null;
-
   const [pendingEmptyPlan, startTransactionEmptyPlan] = useTransition();
   const [pendingAIPlan, startTransactionAiPlan] = useTransition();
 
@@ -72,6 +70,8 @@ const NewPlanForm = ({
     },
   });
 
+  if (!isAuthenticated) return null;
+
   async function onSubmitEmptyPlan(values: z.infer<typeof formSchema>) {
     if (!values.placeName || values.placeName.trim().length < 3) {
       form.setError("placeName", {
@@ -81,16 +81,18 @@ const NewPlanForm = ({
       return;
     }
 
-    startTransactionEmptyPlan(async () => {
-      const planId = await generateEmptyPlanAction(values);
-      closeModal(false);
-      if (planId === null) {
-        toast({
-          title: "Error",
-          description: "Error received from server action",
-        });
-        console.log({ planId });
-      }
+    startTransactionEmptyPlan(() => {
+      void (async () => {
+        const planId = await generateEmptyPlanAction(values);
+        closeModal(false);
+        if (planId === null) {
+          toast({
+            title: "Error",
+            description: "Error received from server action",
+          });
+          console.log({ planId });
+        }
+      })();
     });
   }
 
@@ -103,16 +105,18 @@ const NewPlanForm = ({
       return;
     }
 
-    startTransactionAiPlan(async () => {
-      const planId = await generatePlanAction(values);
-      closeModal(false);
-      if (planId === null) {
-        console.log("Error received from server action");
-        toast({
-          title: "Error",
-          description: "Error received from server action",
-        });
-      }
+    startTransactionAiPlan(() => {
+      void (async () => {
+        const planId = await generatePlanAction(values);
+        closeModal(false);
+        if (planId === null) {
+          console.log("Error received from server action");
+          toast({
+            title: "Error",
+            description: "Error received from server action",
+          });
+        }
+      })();
     });
   }
 

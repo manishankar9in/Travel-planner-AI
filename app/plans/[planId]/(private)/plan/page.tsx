@@ -4,12 +4,14 @@ export default async function PlanPage({
   params,
   searchParams,
 }: {
-  params: { planId: string };
-  searchParams?: { isNewPlan: string };
+  params: Promise<{ planId: string }>;
+  searchParams?: Promise<{ isNewPlan?: string }>;
 }) {
+  const { planId } = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const isNewPlan =
-    searchParams && searchParams.isNewPlan
-      ? Boolean(searchParams.isNewPlan)
+    resolvedSearchParams && resolvedSearchParams.isNewPlan
+      ? Boolean(resolvedSearchParams.isNewPlan)
       : false;
-  return <Plan planId={params.planId} isNewPlan={isNewPlan} isPublic={false} />;
+  return <Plan planId={planId} isNewPlan={isNewPlan} isPublic={false} />;
 }

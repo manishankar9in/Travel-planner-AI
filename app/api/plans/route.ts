@@ -43,6 +43,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { placeName, noOfDays, activityPreferences, fromDate, toDate, companion, isGeneratedUsingAI } = body;
 
+    if (typeof placeName !== "string" || placeName.trim().length === 0) {
+      return NextResponse.json({ error: "Valid placeName is required" }, { status: 400 });
+    }
+
     await connectDB();
 
     const isAI = !!isGeneratedUsingAI;

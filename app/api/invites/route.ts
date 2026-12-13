@@ -6,6 +6,7 @@ import { connectDB } from "@/lib/db/mongoose";
 import { Plan } from "@/lib/db/models/Plan";
 import { Invite } from "@/lib/db/models/Invite";
 import { createClient } from "@/lib/supabase/server";
+import { escapeHtml } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -162,6 +163,10 @@ export async function POST(req: NextRequest) {
         const fromAddress =
           process.env.RESEND_FROM_EMAIL || "Travel Planner AI <onboarding@resend.dev>";
 
+        const safeInviter = escapeHtml(user.email || "A fellow traveler");
+        const safePlaceName = escapeHtml(plan.nameoftheplace);
+        const safeInviteLink = escapeHtml(inviteLink);
+
         const { error: resendErr } = await resend.emails.send({
           from: fromAddress,
           to: rawEmail,
@@ -170,16 +175,16 @@ export async function POST(req: NextRequest) {
             <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e7e3d9; border-radius: 10px; background: #faf8f5; color: #292d29;">
               <h2 style="color: #294b3b; margin-top: 0;">You've been invited to collaborate!</h2>
               <p style="font-size: 14px; line-height: 1.6;">
-                <strong>${user.email || "A fellow traveler"}</strong> invited you to collaborate on the travel plan
-                <strong>${plan.nameoftheplace}</strong>.
+                <strong>${safeInviter}</strong> invited you to collaborate on the travel plan
+                <strong>${safePlaceName}</strong>.
               </p>
               <p style="margin: 24px 0;">
-                <a href="${inviteLink}" style="display: inline-block; padding: 12px 22px; background: #294b3b; color: #f7f5ef; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 13px;">
+                <a href="${safeInviteLink}" style="display: inline-block; padding: 12px 22px; background: #294b3b; color: #f7f5ef; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 13px;">
                   Join Travel Plan
                 </a>
               </p>
               <p style="font-size: 12px; color: #666a64; word-break: break-all;">
-                Or copy this link into your browser:<br />${inviteLink}
+                Or copy this link into your browser:<br />${safeInviteLink}
               </p>
             </div>
           `,

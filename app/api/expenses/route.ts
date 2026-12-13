@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db/mongoose";
 import { Expense } from "@/lib/db/models/Expense";
@@ -12,7 +13,9 @@ export async function GET(req: NextRequest) {
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const planId = req.nextUrl.searchParams.get("planId");
-    if (!planId) return NextResponse.json({ error: "planId required" }, { status: 400 });
+    if (!planId || !mongoose.Types.ObjectId.isValid(planId)) {
+      return NextResponse.json({ error: "Valid planId required" }, { status: 400 });
+    }
 
     await connectDB();
 
@@ -50,6 +53,16 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const { planId, category, amount, currency, description, purpose, date, userId: spentByUserId } = body;
+
+    if (!planId || !mongoose.Types.ObjectId.isValid(planId)) {
+      return NextResponse.json({ error: "Valid planId required" }, { status: 400 });
+    }
+    if (typeof category !== "string" || !category.trim()) {
+      return NextResponse.json({ error: "Valid category required" }, { status: 400 });
+    }
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0) {
+      return NextResponse.json({ error: "Valid non-negative amount required" }, { status: 400 });
+    }
 
     await connectDB();
 
@@ -90,8 +103,19 @@ export async function PATCH(req: NextRequest) {
 
     const body = await req.json();
     const { id, planId, category, amount, currency, description, purpose, date, userId: spentByUserId } = body;
-    if (!id || !planId) {
-      return NextResponse.json({ error: "id and planId required" }, { status: 400 });
+    if (
+      !id ||
+      !planId ||
+      !mongoose.Types.ObjectId.isValid(id) ||
+      !mongoose.Types.ObjectId.isValid(planId)
+    ) {
+      return NextResponse.json({ error: "Valid id and planId required" }, { status: 400 });
+    }
+    if (typeof category !== "string" || !category.trim()) {
+      return NextResponse.json({ error: "Valid category required" }, { status: 400 });
+    }
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0) {
+      return NextResponse.json({ error: "Valid non-negative amount required" }, { status: 400 });
     }
 
     await connectDB();
@@ -107,12 +131,12 @@ export async function PATCH(req: NextRequest) {
         ? spentByUserId
         : user.id;
 
-    const updated = await Expense.findByIdAndUpdate(
-      id,
+    const updated = await Expense.findOneAndUpdate(
+      { _id: id, planId },
       {
         $set: {
           userId: validSpenderId,
-          category,
+          category: category.trim(),
           amount,
           currency: currency ?? "USD",
           description: description || purpose || "",
@@ -138,9 +162,27 @@ export async function DELETE(req: NextRequest) {
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const id = req.nextUrl.searchParams.get("id");
-    if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Valid expense id required" }, { status: 400 });
+    }
 
     await connectDB();
+
+    const expense = await Expense.findById(id).lean();
+    if (!expense) {
+      return NextResponse.json({ error: "Expense not found" }, { status: 404 });
+    }
+
+    const plan = await Plan.findById(expense.planId).lean();
+    if (!plan) {
+      return NextResponse.json({ error: "Plan not found" }, { status: 404 });
+    }
+
+    const hasAccess = plan.userId === user.id || plan.sharedWith?.includes(user.id);
+    if (!hasAccess) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     await Expense.findByIdAndDelete(id);
 
     return NextResponse.json({ success: true });

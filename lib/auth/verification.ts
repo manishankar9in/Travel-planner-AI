@@ -1,5 +1,6 @@
 import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
 import { Resend } from "resend";
+import { escapeHtml } from "@/lib/utils";
 
 export interface SendVerificationResult {
   sent: boolean;
@@ -69,6 +70,9 @@ export async function sendAccountVerificationEmail({
   const fromAddress =
     process.env.RESEND_FROM_EMAIL || "Travel Planner AI <onboarding@resend.dev>";
 
+  const safeEmail = escapeHtml(email);
+  const safeVerifyUrl = escapeHtml(verifyUrl);
+
   const { error: resendErr } = await resend.emails.send({
     from: fromAddress,
     to: email,
@@ -77,15 +81,15 @@ export async function sendAccountVerificationEmail({
       <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e7e3d9; border-radius: 10px; background: #faf8f5; color: #292d29;">
         <h2 style="color: #294b3b; margin-top: 0;">Verify Your Email Address</h2>
         <p style="font-size: 14px; line-height: 1.6;">
-          Welcome to Travel Planner AI! Click the button below to verify <strong>${email}</strong> and activate your account.
+          Welcome to Travel Planner AI! Click the button below to verify <strong>${safeEmail}</strong> and activate your account.
         </p>
         <p style="margin: 24px 0;">
-          <a href="${verifyUrl}" style="display: inline-block; padding: 12px 22px; background: #294b3b; color: #f7f5ef; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 13px;">
+          <a href="${safeVerifyUrl}" style="display: inline-block; padding: 12px 22px; background: #294b3b; color: #f7f5ef; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 13px;">
             Verify My Account
           </a>
         </p>
         <p style="font-size: 12px; color: #666a64; word-break: break-all;">
-          Or copy this verification link into your browser:<br />${verifyUrl}
+          Or copy this verification link into your browser:<br />${safeVerifyUrl}
         </p>
       </div>
     `,

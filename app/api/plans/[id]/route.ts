@@ -9,19 +9,20 @@ import { getFallbackPlanData } from "@/lib/openai/fallbackPlan";
 // GET /api/plans/[id] — get a single plan
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    await connectDB();
-
-    if (!mongoose.Types.ObjectId.isValid(params.id)) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json({ error: "Invalid plan ID" }, { status: 400 });
     }
 
-    let plan = await Plan.findById(params.id).lean();
+    await connectDB();
+
+    let plan = await Plan.findById(id).lean();
     if (!plan) return NextResponse.json({ error: "Plan not found" }, { status: 404 });
 
     // Public plans don't require auth; private ones do
@@ -89,7 +90,7 @@ export async function GET(
       healUpdates["contentGenerationState.topplacestovisit"] = true;
       healUpdates["contentGenerationState.imagination"] = true;
 
-      const healed = await Plan.findByIdAndUpdate(params.id, { $set: healUpdates }, { returnDocument: "after" }).lean();
+      const healed = await Plan.findByIdAndUpdate(id, { $set: healUpdates }, { returnDocument: "after" }).lean();
       if (healed) plan = healed;
     }
 
@@ -107,21 +108,22 @@ export async function GET(
 // PATCH /api/plans/[id] — update a plan
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
-    await connectDB();
-
-    if (!mongoose.Types.ObjectId.isValid(params.id)) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json({ error: "Invalid plan ID" }, { status: 400 });
     }
 
-    const plan = await Plan.findById(params.id);
+    await connectDB();
+
+    const plan = await Plan.findById(id);
     if (!plan) return NextResponse.json({ error: "Plan not found" }, { status: 404 });
 
     const hasAccess = plan.userId === user.id || plan.sharedWith?.includes(user.id);
@@ -151,7 +153,25 @@ export async function PATCH(
       }
     }
 
-    let updateQuery: any = { $set: body };
+    const ALLOWED_PATCH_KEYS = new Set([
+      "nameoftheplace",
+      "abouttheplace",
+      "besttimetovisit",
+      "adventuresactivitiestodo",
+      "localcuisinerecommendations",
+      "packingchecklist",
+      "topplacestovisit",
+      "itinerary",
+      "imageUrl",
+      "activityPreferences",
+      "fromDate",
+      "toDate",
+      "companion",
+      "isPublished",
+      "preferredCurrency",
+    ]);
+
+    let updateQuery: any = null;
     if (body.newPlace) {
       updateQuery = { $push: { topplacestovisit: body.newPlace } };
     } else if (body.itineraryDay || body.newItineraryDay) {
@@ -159,10 +179,24 @@ export async function PATCH(
     } else if (body.deleteDay) {
       updateQuery = { $pull: { itinerary: { title: body.deleteDay } } };
     } else if (body.key !== undefined && body.data !== undefined) {
+      if (!ALLOWED_PATCH_KEYS.has(body.key)) {
+        return NextResponse.json({ error: "Invalid update field" }, { status: 400 });
+      }
       updateQuery = { $set: { [body.key]: body.data } };
+    } else {
+      const filteredUpdates: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(body ?? {})) {
+        if (ALLOWED_PATCH_KEYS.has(k)) {
+          filteredUpdates[k] = v;
+        }
+      }
+      if (Object.keys(filteredUpdates).length === 0) {
+        return NextResponse.json({ error: "No valid update fields provided" }, { status: 400 });
+      }
+      updateQuery = { $set: filteredUpdates };
     }
 
-    const updated = await Plan.findByIdAndUpdate(params.id, updateQuery, { returnDocument: "after" }).lean();
+    const updated = await Plan.findByIdAndUpdate(id, updateQuery, { returnDocument: "after" }).lean();
 
     return NextResponse.json({ ...updated, _id: updated!._id.toString() });
   } catch (error) {
@@ -174,24 +208,29 @@ export async function PATCH(
 // DELETE /api/plans/[id] — delete a plan
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Invalid plan ID" }, { status: 400 });
+    }
+
     await connectDB();
 
-    const plan = await Plan.findById(params.id);
+    const plan = await Plan.findById(id);
     if (!plan) return NextResponse.json({ error: "Plan not found" }, { status: 404 });
     if (plan.userId !== user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-    await Plan.findByIdAndDelete(params.id);
+    await Plan.findByIdAndDelete(id);
 
     // Also delete related expenses
     const { Expense } = await import("@/lib/db/models/Expense");
-    await Expense.deleteMany({ planId: params.id });
+    await Expense.deleteMany({ planId: id });
 
     return NextResponse.json({ success: true });
   } catch (error) {

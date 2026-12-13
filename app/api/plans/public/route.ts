@@ -9,7 +9,8 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const companion = searchParams.get("companion");
-    const limit = parseInt(searchParams.get("limit") || "12", 10);
+    const rawLimit = parseInt(searchParams.get("limit") || "12", 10);
+    const limit = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : 12, 1), 50);
 
     await connectDB();
 
@@ -18,20 +19,11 @@ export async function GET(req: NextRequest) {
       query.companion = companion;
     }
 
-    let plans = await Plan.find(query)
+    const plans = await Plan.find(query)
       .select("_id nameoftheplace imageUrl fromDate toDate companion isPublished createdAt")
       .sort({ createdAt: -1 })
       .limit(limit)
       .lean();
-
-    // Fallback: return any available plans if none published
-    if (plans.length === 0 && !companion) {
-      plans = await Plan.find({})
-        .select("_id nameoftheplace imageUrl fromDate toDate companion isPublished createdAt")
-        .sort({ createdAt: -1 })
-        .limit(limit)
-        .lean();
-    }
 
     return NextResponse.json(
       plans.map((p) => ({

@@ -9,7 +9,7 @@ import { Users } from "lucide-react";
 
 const Collaborator = () => {
   const pathname = usePathname();
-  const planId = pathname.split("/")[2];
+  const planId = pathname.split("/")[2] ?? "";
 
   const [isOwner, setIsOwner] = useState(true);
   const [pendingInvites, setPendingInvites] = useState<PendingInviteItem[]>([]);

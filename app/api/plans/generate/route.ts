@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db/mongoose";
 import { Plan } from "@/lib/db/models/Plan";
@@ -15,6 +16,10 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const { planId } = body;
+
+    if (!planId || !mongoose.Types.ObjectId.isValid(planId)) {
+      return NextResponse.json({ error: "Valid planId required" }, { status: 400 });
+    }
 
     await connectDB();
 
